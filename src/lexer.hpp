@@ -140,6 +140,11 @@ public:
 		return t == get_token();
 	}
 
+	size_t tokens_left() const
+	{
+		return data.size() - position;
+	}
+
 
 };
 

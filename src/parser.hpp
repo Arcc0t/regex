@@ -12,6 +12,8 @@
 //	atom ::= (expr) OR id OR range
 //	range ::= [id-id]
 
+//	*note that | is a terminal symbol there
+
 
 enum class node_type : char
 {
@@ -24,12 +26,15 @@ private:
 	char chr1, chr2; //something similar with C unions
 public:
 	node_type type;
+	ast_node* left;
+	ast_node* right;
+
 	char& value() {return chr1;} //only to be used with sym_regular
 	char& range_left()  {return chr1;} // range_left() and range_right() are only
 	char& range_right() {return chr2;} // to be used with node_type::range
 	
 	ast_node(node_type type, char chr1 = '\0', char chr2 = '\0') : 
-		type(type), chr1(chr1), chr2(chr2) {}
+		type(type), chr1(chr1), chr2(chr2), left(nullptr), right(nullptr) {}
 
 };
 
@@ -50,7 +55,7 @@ public:
 			return !is_null();
 		}
 
-		iterator(ast_node* raw) : raw(raw){}
+		iterator(ast_node* raw = nullptr) : raw(raw){}
 
 		iterator left() const
 		{
@@ -77,7 +82,7 @@ public:
 			return raw->range_left();
 		}
 
-		char range_rigth() const
+		char range_right() const
 		{
 			return raw->range_right();
 		}
@@ -86,11 +91,10 @@ public:
 
 private:
 	std::deque<ast_node> nodes; //deque never invalidates pointers
-	bool correct;
-	ast_node* root;
+	ast_node* root_ = nullptr;
 
 	//some sort of arena allocation
-	ast_node* allocate(ast_node node);	
+	ast_node* allocate(node_type type, char chr1 = '\0', char chr2 = '\0');	
 	
 	//parsing algorithms
 	ast_node* parse_expr(token_stream&);
@@ -107,7 +111,7 @@ public:
 
 	bool is_good() const
 	{
-		return correct;
+		return !is_empty();
 	}
 	operator bool() const
 	{
@@ -118,8 +122,17 @@ public:
 	{
 		return nodes.size();
 	}
+	
+	bool is_empty() const 
+	{
+		return nodes.empty();
+	}
 
-
+	iterator root() const
+	{
+		return iterator(root_);
+	}
+	
 	
 };
 
