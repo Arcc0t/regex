@@ -125,7 +125,7 @@ public:
 
 	void set_final(state_t q) {qf = q;}
 
-	void set_starting(state_t q) {qf = q;}
+	void set_starting(state_t q) {q0 = q;}
 
 	template <typename It>
 	bool match (It begin, It end) const
@@ -147,6 +147,8 @@ public:
 
 
 	}
+
+	bool is_empty() const {return states_count == 0;}
 
 	// ===== CONSTRUCTOR ======
 
