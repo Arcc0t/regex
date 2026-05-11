@@ -1,10 +1,10 @@
 #include <lexer.hpp>
 #include <iostream>
 
-int main(void)
+int main(int, char **argv)
 {
 	token_stream s;
-	s.tokenize("(a|b)*.c");
+	s.tokenize(argv[1]);
 	while (!s.eof()){
 		auto t = s.get_token();
 		t.dump(std::cout);
